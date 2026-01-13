@@ -1,65 +1,116 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { BrowserControls, USER_AGENTS } from '@/components/Browser/BrowserControls';
+import { ViewportSimulator } from '@/components/Browser/ViewportSimulator';
+import { Search, Globe, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Home() {
+  const [url, setUrl] = useState('');
+  const [activeUrl, setActiveUrl] = useState('');
+  const [userAgent, setUserAgent] = useState(USER_AGENTS.desktop);
+  const [isDesktopMode, setIsDesktopMode] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [hasStarted, setHasStarted] = useState(false);
+
+  const handleNavigate = () => {
+    if (!url) return;
+    setActiveUrl(url);
+    setRefreshKey(prev => prev + 1);
+    setHasStarted(true);
+  };
+
+  const handleLandingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleNavigate();
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="h-screen w-full flex flex-col bg-neutral-950 text-white overflow-hidden font-sans relative">
+
+      <AnimatePresence mode="wait">
+        {!hasStarted ? (
+          <motion.div
+            key="landing"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20, transition: { duration: 0.3 } }}
+            className="flex-1 flex flex-col items-center justify-center p-6 space-y-8 max-w-md mx-auto w-full z-10"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            <div className="text-center space-y-2">
+              <div className="w-20 h-20 bg-blue-600 rounded-3xl mx-auto flex items-center justify-center shadow-lg shadow-blue-900/20 mb-6 rotate-3 hover:rotate-6 transition-transform">
+                <Globe className="w-10 h-10 text-white" />
+              </div>
+              <h1 className="text-3xl font-bold bg-gradient-to-b from-white to-neutral-400 bg-clip-text text-transparent">
+                Web Spoofer
+              </h1>
+              <p className="text-neutral-500">
+                Browse the web as any device, from any device.
+              </p>
+            </div>
+
+            <form onSubmit={handleLandingSubmit} className="w-full space-y-4">
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <Search className="h-5 w-5 text-neutral-500 group-focus-within:text-blue-500 transition-colors" />
+                </div>
+                <input
+                  type="text"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="Enter a URL to start..."
+                  className="block w-full pl-12 pr-12 py-4 border border-neutral-800 rounded-2xl bg-neutral-900/50 backdrop-blur-sm text-lg text-white placeholder-neutral-600 focus:outline-none focus:bg-neutral-900 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all shadow-xl"
+                  autoFocus
+                />
+                <button
+                  type="submit"
+                  disabled={!url}
+                  className="absolute inset-y-2 right-2 aspect-square bg-blue-600 hover:bg-blue-500 disabled:opacity-0 disabled:scale-95 text-white rounded-xl flex items-center justify-center transition-all duration-200"
+                >
+                  <ArrowRight className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="flex justify-center gap-4 text-xs text-neutral-600">
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-green-500" /> Desktop UA</span>
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-purple-500" /> Mobile View</span>
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-orange-500" /> Secure Proxy</span>
+              </div>
+            </form>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="browser"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex-1 w-full h-full relative z-0 flex flex-col"
+          >
+            <div className="flex-1 w-full relative">
+              <ViewportSimulator
+                url={activeUrl}
+                isDesktopMode={isDesktopMode}
+                userAgent={userAgent}
+                refreshKey={refreshKey}
+                zoom={zoom}
+              />
+            </div>
+
+            <BrowserControls
+              url={url}
+              setUrl={setUrl}
+              userAgent={userAgent}
+              setUserAgent={setUserAgent}
+              isDesktopMode={isDesktopMode}
+              setIsDesktopMode={setIsDesktopMode}
+              onNavigate={handleNavigate}
+              zoom={zoom}
+              setZoom={setZoom}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
